@@ -1,3 +1,4 @@
+from base64 import b64encode
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -132,7 +133,17 @@ def reset_assumptions():
         st.session_state[f"weight_{ticker}"] = 20
 
 
-st.html("<style>" + (ROOT / "assets" / "style.css").read_text() + "</style>")
+@st.cache_data(show_spinner=False)
+def app_styles():
+    css = (ROOT / "assets" / "style.css").read_text()
+    for filename, mime in (("five-assets.jpg", "image/jpeg"), ("Geist.ttf", "font/ttf"),
+                           ("InstrumentSerif-Italic.ttf", "font/ttf")):
+        encoded = b64encode((ROOT / "static" / filename).read_bytes()).decode("ascii")
+        css = css.replace(f"app/static/{filename}", f"data:{mime};base64,{encoded}")
+    return css
+
+
+st.html("<style>" + app_styles() + "</style>")
 hero = st.empty()
 heading = st.empty()
 if "applied_weights" not in st.session_state:
