@@ -80,12 +80,21 @@ def chart_views(test):
 
 def comparison(test):
     rows = []
-    for metric, fmt in [
+    measures = [
         ("Growth of $1", "${:.2f}"), ("Annualised log return", "{:.2%}"),
+        ("Compound annual growth rate", "{:.2%}"),
         ("Annualised volatility", "{:.2%}"), ("Sharpe ratio", "{:.2f}"),
         ("Maximum drawdown", "{:.2%}"),
-    ]:
-        cells = "".join(f"<td>{fmt.format(v)}</td>" for v in test.summary[metric])
+    ]
+    if "Real compound annual growth rate" in test.summary:
+        measures.append(("Real compound annual growth rate", "{:.2%}"))
+    for metric, fmt in [("Beta vs equal weight", "{:.2f}"), ("Annualised alpha vs equal weight", "{:.2%}"),
+                        ("Information ratio vs equal weight", "{:.2f}"), ("Tracking error vs equal weight", "{:.2%}")]:
+        if metric in test.summary:
+            measures.append((metric, fmt))
+    for metric, fmt in measures:
+        values = [fmt.format(v) if v == v else "—" for v in test.summary[metric]]
+        cells = "".join(f"<td>{value}</td>" for value in values)
         rows.append(f"<tr><th scope='row'>{metric}</th>{cells}</tr>")
     # Miniatures share both axes so their slopes and ending heights are comparable.
     low, high = test.wealth.min().min(), test.wealth.max().max()
@@ -205,12 +214,12 @@ st.html("""
 <div><h3>The comparison</h3><p>Equal weight holds all five funds at 20% each. The 60/40 portfolio holds 60% SPY and 40% IEF. All three portfolios rebalance monthly.</p></div></div></section>""")
 with st.expander("Calculation notes and data"):
     st.markdown(f"""
-The model combines monthly **log returns** at fixed weights, as in notebook §5. Wealth starts at $1 and compounds as the exponential of cumulative log returns. Annualised return is 12 times mean monthly log return. Annualised volatility uses the sample standard deviation times √12.
+The model weights monthly ETF and cash **simple returns**, then takes the log of one plus the portfolio return, as in notebook §5. Wealth starts at $1 and compounds as the exponential of cumulative log returns. Annualised return is 12 times mean monthly log return. Annualised volatility uses the sample standard deviation times √12.
 
 The Sharpe ratio uses the mean and sample standard deviation of monthly returns in excess of T-bills, annualised by √12. Drawdown measures the loss from the highest previous wealth value, including the initial $1.
 
-At each month-end, each fund entering or leaving the portfolio contributes its selected sleeve weight to turnover. Notebook §10 subtracts the selected cost times that turnover from the strategy’s log return for that month. When the drawdown rule is enabled, switches into and out of the guard also incur trading costs. The guard monitors a separate copy of our strategy after its ordinary signal costs. Both benchmarks keep their prospectus allocations and carry zero switch costs.
+At each month-end, each fund entering or leaving the portfolio contributes its selected sleeve weight to turnover. Notebook §11 subtracts the selected cost times that turnover from the strategy’s log return for that month. When the drawdown rule is enabled, switches into and out of the guard also incur trading costs. The guard monitors a separate copy of our strategy after its ordinary signal costs. Both benchmarks keep their prospectus allocations and carry zero switch costs.
 
-The bundled snapshot holds 249 monthly adjusted ETF closes from Yahoo Finance and the FRED TB3MS rate from February 2006 through October 2026. In this scenario, the first investment is at the end of {test.wealth.index[0]:%B %Y}. All reported returns are nominal USD.
+The bundled snapshot holds 249 monthly adjusted ETF closes from Yahoo Finance and the FRED TB3MS rate from February 2006 through October 2026. In this scenario, the first investment is at the end of {test.wealth.index[0]:%B %Y}. Returns are in USD. For the prospectus dates, real compound growth adjusts for the notebook’s endpoint CPI inflation (2.59% annualised log inflation). Other sample periods show nominal results only.
 """)
 st.html('<footer class="foot">Group H &nbsp; / &nbsp; 2270 Financial Modelling &nbsp; / &nbsp; 2026–27</footer>')

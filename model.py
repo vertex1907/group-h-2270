@@ -1,4 +1,4 @@
-"""Monthly trend strategy, following Group H notebook sections 3–8 and 10."""
+"""Monthly trend strategy, following Group H notebook sections 3–9 and 11–12."""
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,8 +46,9 @@ def backtest(data: pd.DataFrame, cost_bps: int = 0, *, window: int = 10,
         raise ValueError("The drawdown trigger must be a fraction between zero and one.")
 
     prices = data[TICKERS]
-    asset_returns = np.log(prices).diff()
+    asset_returns = prices.pct_change(fill_method=None)
     rf = (np.log1p(data["TB3MS"] / 100) / 12).shift(1)
+    cash_simple = np.expm1(rf)
     average = prices.rolling(window).mean()
     first_signal = 11 if common_sample else window - 1
     signals = (prices > average).astype(float).iloc[first_signal:]
@@ -56,9 +57,9 @@ def backtest(data: pd.DataFrame, cost_bps: int = 0, *, window: int = 10,
 
     def strategy_path(positions):
         held = positions.shift(1).loc[months]
-        sleeves = held * asset_returns.loc[months] + (1 - held).mul(rf.loc[months], axis=0)
+        sleeves = held * asset_returns.loc[months] + (1 - held).mul(cash_simple.loc[months], axis=0)
         switches = positions.diff().abs().loc[months] @ weights
-        return sleeves @ weights - switches * fee, switches
+        return np.log1p(sleeves @ weights) - switches * fee, switches
 
     strategy, turnover = strategy_path(signals)
     guard_months = pd.Series(False, index=months)
@@ -74,8 +75,8 @@ def backtest(data: pd.DataFrame, cost_bps: int = 0, *, window: int = 10,
 
     returns = pd.DataFrame({
         "Our strategy": strategy,
-        "Equal weight": asset_returns.loc[months].mean(axis=1),
-        "60/40": (0.6 * asset_returns.SPY + 0.4 * asset_returns.IEF).loc[months],
+        "Equal weight": np.log1p(asset_returns.loc[months].mean(axis=1)),
+        "60/40": np.log1p((0.6 * asset_returns.SPY + 0.4 * asset_returns.IEF).loc[months]),
     })
     anchor = pd.DataFrame(0.0, index=signals.index[:1], columns=PORTFOLIOS)
     wealth = np.exp(pd.concat([anchor, returns]).cumsum())
@@ -88,4 +89,20 @@ def backtest(data: pd.DataFrame, cost_bps: int = 0, *, window: int = 10,
         "Sharpe ratio": excess.mean() / excess.std() * np.sqrt(12),
         "Maximum drawdown": drawdown.max(),
     })
+    summary["Compound annual growth rate"] = np.expm1(summary["Annualised log return"])
+    benchmark = excess["Equal weight"]
+    if benchmark.var() > 0:
+        beta = excess.apply(lambda series: series.cov(benchmark)) / benchmark.var()
+        summary["Beta vs equal weight"] = beta
+        summary["Annualised alpha vs equal weight"] = 12 * (excess.mean() - beta * benchmark.mean())
+    active = returns.sub(returns["Equal weight"], axis=0)
+    tracking = active.std() * np.sqrt(12)
+    summary["Tracking error vs equal weight"] = tracking
+    summary["Information ratio vs equal weight"] = 12 * active.mean() / tracking.where(tracking > 0)
+    # The notebook reports endpoint CPI inflation for this exact investment period.
+    if wealth.index[0] == pd.Timestamp("2006-11-01") and months[-1] == pd.Timestamp("2026-10-01"):
+        annual_log_inflation = 0.02589834
+        summary["Real compound annual growth rate"] = np.expm1(
+            summary["Annualised log return"] - annual_log_inflation
+        )
     return Backtest(returns, wealth, drawdown, summary, turnover, guard_months)
