@@ -1,5 +1,7 @@
 from base64 import b64encode
+from html import escape
 from pathlib import Path
+from unicodedata import normalize
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -16,6 +18,22 @@ ASSETS = ["US equities", "International equities", "US Treasuries", "US real est
 @st.cache_data(show_spinner=False)
 def inputs():
     return load_inputs()
+
+
+@st.cache_data(show_spinner=False)
+def team_section():
+    members = []
+    for portrait in sorted((ROOT / "assets" / "team").glob("*.jpg")):
+        name = escape(normalize("NFC", portrait.stem))
+        photo = b64encode(portrait.read_bytes()).decode("ascii")
+        members.append(
+            f'<figure><img src="data:image/jpeg;base64,{photo}" alt="" width="160" height="160">'
+            f'<figcaption>{name}</figcaption></figure>'
+        )
+    return (
+        '<section class="team" aria-label="Group H team members">'
+        f'<div class="team-grid">{"".join(members)}</div></section>'
+    ) if members else ""
 
 
 def portfolio_header(weights):
@@ -35,6 +53,8 @@ def portfolio_header(weights):
     <section class="hero" id="portfolio">
       <div class="hero-copy">
       <h1>Group H Strategies</h1></div>
+      {team_section()}
+      <h2 class="strategy-heading"><em>Our Strategy</em></h2>
       <div class="rail" tabindex="0" aria-label="ETF sleeve allocations">{cards}</div>
     </section>"""
 
@@ -144,8 +164,7 @@ def reset_assumptions():
 
 
 @st.cache_data(show_spinner=False)
-def app_styles():
-    css = (ROOT / "assets" / "style.css").read_text()
+def app_styles(css):
     for filename, mime in (("five-assets.jpg", "image/jpeg"), ("Geist.ttf", "font/ttf"),
                            ("InstrumentSerif-Italic.ttf", "font/ttf")):
         encoded = b64encode((ROOT / "static" / filename).read_bytes()).decode("ascii")
@@ -153,7 +172,7 @@ def app_styles():
     return css
 
 
-st.html("<style>" + app_styles() + "</style>")
+st.html("<style>" + app_styles((ROOT / "assets" / "style.css").read_text()) + "</style>")
 hero = st.empty()
 heading = st.empty()
 if "applied_weights" not in st.session_state:

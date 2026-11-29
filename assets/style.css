@@ -118,3 +118,17 @@ strong{color:var(--paper)}
 
 /* Plotly uses an offscreen SVG to measure axis text during view changes. */
 #js-plotly-tester{opacity:0!important;pointer-events:none!important}
+
+.hero .strategy-heading{margin:clamp(32px,4vw,56px) 0 0;padding:0;font-size:clamp(3.3rem,7vw,6rem);line-height:1.1;text-align:center}
+.strategy-heading + .rail{margin-top:clamp(14px,2vw,26px)}
+.team{margin:clamp(26px,3vw,44px) auto 0}
+.team-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 14px}
+.team-grid figure{margin:0;text-align:center}
+.team-grid img{width:min(82%,148px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;outline:1px solid #ffffff26;outline-offset:3px}
+.team-grid figcaption{font-family:Geist,Arial,sans-serif;color:var(--paper);margin:.85rem auto 0;font-size:clamp(.87rem,1.2vw,1.04rem);line-height:1.35;text-wrap:balance}
+@media(max-width:820px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:470px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .team-grid img{transition:transform .35s var(--ease),outline-color .35s}
+ .team-grid figure:hover img{transform:translateY(-3px);outline-color:#ffffff70}
+}
