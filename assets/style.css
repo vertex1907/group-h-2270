@@ -68,7 +68,7 @@ strong{color:var(--paper)}
 .st-key-performance .js-line{stroke-linejoin:round;stroke-linecap:round}
 .chart-key > span:first-child .keyline{border-top:3px solid #ceffb3!important;border-radius:2px}
 .chart-key > span:first-child .keyline,
-.st-key-performance .scatterlayer > .trace:last-child .js-line{
+.st-key-performance .scatterlayer .js-line[style*="stroke: rgb(216, 247, 184)"]{
  stroke:#ceffb3!important;
  filter:drop-shadow(0 0 1.5px #8fff79) drop-shadow(0 0 4px #69eb548f);
 }
@@ -146,4 +146,14 @@ strong{color:var(--paper)}
 @media(prefers-reduced-motion:no-preference){
  .nova-enter{animation:nova-arrive 1.65s cubic-bezier(.22,.6,.25,1) .12s backwards}
  @keyframes nova-arrive{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+}
+
+.st-key-controls [role="slider"],
+.st-key-performance [data-baseweb="radio"]:has(input:checked)>div:first-child,
+.st-key-controls [data-baseweb="checkbox"]:has(input:checked)>span:first-child{
+ background-color:var(--mint)!important;
+}
+.st-key-controls [data-testid="stSliderThumbValue"]{color:var(--mint)!important}
+.st-key-controls [data-baseweb="slider"] div:has(>[role="slider"])+div{
+ background:linear-gradient(to right,var(--mint) var(--active-stop),#424640 var(--active-stop))!important;
 }

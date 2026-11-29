@@ -24,6 +24,21 @@ export default function ({ parentElement, data }) {
   table.innerHTML = data;
   const section = parentElement.closest(".st-key-performance");
   if (!section) return;
+  const controls = section.ownerDocument.querySelector(".st-key-controls");
+  function colorSlider(thumb) {
+    const low = Number(thumb.getAttribute("aria-valuemin"));
+    const high = Number(thumb.getAttribute("aria-valuemax"));
+    const value = Number(thumb.getAttribute("aria-valuenow"));
+    if (high > low) thumb.closest('[data-baseweb="slider"]')
+      ?.style.setProperty("--active-stop", ((value - low) * 100 / (high - low)) + "%");
+  }
+  function syncSliders() {
+    controls?.querySelectorAll('[role="slider"]').forEach(colorSlider);
+  }
+  const sliderChanges = new MutationObserver(syncSliders);
+  if (controls) sliderChanges.observe(controls, {subtree:true, childList:true,
+    attributes:true, attributeFilter:["aria-valuenow","aria-valuemin","aria-valuemax"]});
+  syncSliders();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let chart;
   let frame;
@@ -80,6 +95,7 @@ export default function ({ parentElement, data }) {
   return () => {
     cancelAnimationFrame(frame);
     mounts.disconnect();
+    sliderChanges.disconnect();
     size.disconnect();
     entrance.disconnect();
     if (chart) delete chart.dataset.reveal;

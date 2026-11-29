@@ -66,10 +66,12 @@ def performance_chart(test, view):
     growth = view == "Growth of $1"
     data = test.wealth if growth else test.drawdown
     figure = go.Figure()
-    for name, colour in zip(PORTFOLIOS, COLOURS):
+    # SVG traces paint in insertion order. Draw the strategy above both benchmarks.
+    traces = list(zip(PORTFOLIOS, COLOURS))
+    for name, colour in traces[1:] + traces[:1]:
         figure.add_scatter(
             x=data.index, y=data[name], mode="lines", name=name,
-            line=dict(color=colour, width=2.5 if name == PORTFOLIOS[0] else 1.8),
+            line=dict(color=colour, width=3.2 if name == PORTFOLIOS[0] else 1.8),
             hovertemplate=name + " · " + ("%{y:$,.2f}" if growth else "%{y:.2%}") + "<extra></extra>",
         )
     figure.update_layout(
