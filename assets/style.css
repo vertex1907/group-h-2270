@@ -10,6 +10,7 @@ nav.mast{position:fixed;z-index:100;inset:0 0 auto;height:72px;display:flex;alig
 nav.mast:before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;background:linear-gradient(#080908e8,#080908bc 75%,transparent);backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);mask-image:linear-gradient(#000 72%,transparent)}
 .mast a,.mast a:visited{color:var(--paper);text-decoration:none}
 .mast .group-mark,.mast .group-mark:visited{color:var(--paper);font-family:Geist,Arial,sans-serif;font-style:normal;font-size:clamp(1.4rem,2vw,1.7rem);letter-spacing:-.035em;white-space:nowrap}
+.nova-mark{display:block;width:clamp(100px,10vw,140px);height:auto;margin:0 auto clamp(16px,2vw,28px)}
 .nav-end{display:flex;align-items:center;gap:1.6rem}
 .nav-end a{font-size:.9rem;transition:color .2s}.nav-end a:hover{color:var(--mint)}
 .nav-end a.pill{background:var(--paper);color:#151713;padding:.65rem 1.08rem;border-radius:3rem;transition:background .25s,transform .25s}.nav-end a.pill:hover{background:var(--mint);transform:translateY(-1px)}
@@ -98,7 +99,7 @@ strong{color:var(--paper)}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-#backtest,#method{scroll-margin-top:0}
+#backtest,#portfolio-construction{scroll-margin-top:0}
 .st-key-controls [data-testid="stForm"]{border:0;padding:0 0 .6rem}
 .st-key-controls [data-testid="stExpander"]{background:#10120f;border-radius:12px}
 .st-key-controls [data-testid="stNumberInput"] input{font-variant-numeric:tabular-nums}
@@ -131,4 +132,11 @@ strong{color:var(--paper)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .team-grid img{transition:transform .35s var(--ease),outline-color .35s}
  .team-grid figure:hover img{transform:translateY(-3px);outline-color:#ffffff70}
+}
+
+@media(max-width:370px){nav.mast{padding-inline:10px}.mast .group-mark{font-size:1.1rem}.nav-end{gap:8px}.nav-end a.pill{padding-inline:9px}}
+
+@media(prefers-reduced-motion:no-preference){
+ .nova-enter{animation:nova-arrive 1.65s cubic-bezier(.22,.6,.25,1) .12s backwards}
+ @keyframes nova-arrive{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 }

@@ -36,7 +36,7 @@ def team_section():
     ) if members else ""
 
 
-def portfolio_header(weights):
+def portfolio_header(weights, *, animate_logo):
     cards = "".join(
         f'<article class="asset" style="--pos:{i * 25}%;--weight:{weight}" '
         f'title="{name} ({ticker}) · {weight}%" aria-label="{name}, {ticker}, {weight}%">'
@@ -48,11 +48,14 @@ def portfolio_header(weights):
     return f"""
     <nav class="mast" aria-label="Page navigation">
       <a class="group-mark" href="#portfolio" target="_self">Group H</a>
-      <div class="nav-end"><a href="#method" target="_self">Method</a><a class="pill" href="#backtest" target="_self">Explore backtest</a></div>
+      <div class="nav-end"><a href="#portfolio-construction" target="_self">Method</a><a class="pill" href="#backtest" target="_self">Explore backtest</a></div>
     </nav>
     <section class="hero" id="portfolio">
       <div class="hero-copy">
-      <h1>Group H Strategies</h1></div>
+      <img class="nova-mark{' nova-enter' if animate_logo else ''}" src="data:image/png;base64,{b64encode((ROOT / 'assets' / 'nova.png').read_bytes()).decode('ascii')}"
+           alt="NOVA School of Business &amp; Economics">
+      <h1>Group H Strategies</h1>
+      </div>
       {team_section()}
       <h2 class="strategy-heading"><em>Our Strategy</em></h2>
       <div class="rail" tabindex="0" aria-label="ETF sleeve allocations">{cards}</div>
@@ -205,7 +208,8 @@ with st.container(key="controls"):
 weights = st.session_state.applied_weights
 test = backtest(inputs(), cost, window=window, weights=[w / 100 for w in weights],
                 drawdown_trigger=trigger / 100, common_sample=common_sample)
-hero.html(portfolio_header(weights))
+hero.html(portfolio_header(weights, animate_logo=not st.session_state.get("logo_shown", False)))
+st.session_state.logo_shown = True
 dates = test.returns.index
 heading.html(f"""<section id="backtest" class="section-head">
 <div><div class="section-tag">Historical performance</div><h2>The backtest</h2></div>
@@ -229,7 +233,7 @@ with st.container(key="performance"):
     chart_views(test)
     comparison(test)
 st.html("""
-<section id="method" class="method">
+<section id="portfolio-construction" class="method">
 <h2>Portfolio construction</h2>
 <div class="method-grid">
 <div><h3>The investor</h3><p>The prospectus considers a dollar-based investor five to ten years from retirement who aims to beat inflation and limit peak-to-trough losses to around 20%.</p></div>
