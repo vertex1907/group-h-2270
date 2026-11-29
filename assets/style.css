@@ -66,6 +66,13 @@ strong{color:var(--paper)}
 .compare tbody tr:first-child td{font-size:clamp(1.3rem,2.4vw,2rem);letter-spacing:-.06em}
 @media(hover:hover){.compare tbody tr:hover{background-color:#ffffff08}}
 .st-key-performance .js-line{stroke-linejoin:round;stroke-linecap:round}
+.chart-key > span:first-child .keyline{border-top:3px solid #ceffb3!important;border-radius:2px}
+.chart-key > span:first-child .keyline,
+.st-key-performance .scatterlayer > .trace:last-child .js-line{
+ stroke:#ceffb3!important;
+ filter:drop-shadow(0 0 1.5px #8fff79) drop-shadow(0 0 4px #69eb548f);
+}
+
 @keyframes draw-traces{from{clip-path:inset(-5px 100% -5px -5px)}to{clip-path:inset(-5px -5px -5px -5px)}}
 @keyframes draw-mini{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes draw-divider{from{background-size:0% 1px}to{background-size:100% 1px}}
