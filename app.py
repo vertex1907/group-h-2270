@@ -85,14 +85,15 @@ def comparison(test):
         ("Compound annual growth rate", "{:.2%}"),
         ("Annualised volatility", "{:.2%}"), ("Sharpe ratio", "{:.2f}"),
         ("Maximum drawdown", "{:.2%}"),
+        ("Real compound annual growth rate", "{:.2%}"),
+        ("Beta vs equal weight", "{:.2f}"),
+        ("Annualised alpha vs equal weight", "{:.2%}"),
+        ("Information ratio vs equal weight", "{:.2f}"),
+        ("Tracking error vs equal weight", "{:.2%}"),
     ]
-    if "Real compound annual growth rate" in test.summary:
-        measures.append(("Real compound annual growth rate", "{:.2%}"))
-    for metric, fmt in [("Beta vs equal weight", "{:.2f}"), ("Annualised alpha vs equal weight", "{:.2%}"),
-                        ("Information ratio vs equal weight", "{:.2f}"), ("Tracking error vs equal weight", "{:.2%}")]:
-        if metric in test.summary:
-            measures.append((metric, fmt))
     for metric, fmt in measures:
+        if metric not in test.summary:
+            continue
         values = [fmt.format(v) if v == v else "—" for v in test.summary[metric]]
         cells = "".join(f"<td>{value}</td>" for value in values)
         rows.append(f"<tr><th scope='row'>{metric}</th>{cells}</tr>")
@@ -193,6 +194,9 @@ heading.html(f"""<section id="backtest" class="section-head">
 if trigger:
     st.caption(f"The {trigger}% drawdown rule allocated the whole strategy to T-bills for "
                f"{int(test.guard_months.sum())} of {len(dates)} return months.")
+if "Compound annual growth rate" not in test.summary:
+    st.warning("This deployment is using an earlier model. Its results may differ from the revised prospectus. "
+               "Update the repository’s root model.py and reboot the app.")
 strategy = test.summary.loc["Our strategy"]
 metrics = [
     ("Growth of $1", f"${strategy['Growth of $1']:.2f}"),
