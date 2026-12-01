@@ -15,20 +15,11 @@ python -m streamlit run app.py
 
 In Windows PowerShell, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` for the first two commands. Open the local URL printed by Streamlit. The app includes its historical inputs, fonts and artwork. It needs no data download or API credentials at runtime.
 
-## Publish on GitHub and Streamlit Community Cloud
+## Live app
 
-1. Create an empty GitHub repository for the assignment. Upload the **contents** of this project so that `app.py`, `model.py`, `requirements.txt`, `.streamlit/config.toml`, `data/`, `static/`, `assets/` and `tests/` are in their original locations. The hidden `.streamlit` directory configures the app theme.
-2. To publish from the included local Git repository, run the following from this directory, replacing `YOUR-ACCOUNT/YOUR-REPO` with the actual repository path. If starting from the ZIP, run `git init -b main`, `git add .`, and `git commit -m "Add Trend Study app"` first. Uploading through GitHub’s website is also sufficient if the complete directory structure is retained.
+https://2270grouph.streamlit.app
 
-   ```sh
-   git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-REPO.git
-   git push -u origin main
-   ```
-
-3. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/). Select **Create app**, choose the existing-app option, then select your repository, branch `main`, and entrypoint `app.py`. Set Python **3.12** under **Advanced settings** and deploy.
-4. Open the hosted app, set trading costs to **50 bps**, and check that strategy wealth reads **$2.38**. Share the resulting `.streamlit.app` URL and the GitHub repository URL with the marker. If either is private, grant the marker access.
-
-[Official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+Deployed on Streamlit Community Cloud from this repository (branch `main`, entrypoint `app.py`, Python 3.12).
 
 ## How to read the comparison
 

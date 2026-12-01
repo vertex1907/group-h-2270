@@ -178,10 +178,24 @@ def app_styles(css):
 
 
 st.html("<style>" + app_styles((ROOT / "assets" / "style.css").read_text()) + "</style>")
-hero = st.empty()
-heading = st.empty()
 if "applied_weights" not in st.session_state:
     reset_assumptions()
+
+# Run the backtest from the stored widget values before drawing the page.
+# Drawing the hero and heading in place, instead of filling st.empty()
+# placeholders later, keeps the page height stable on every rerun,
+# so the browser no longer jumps back to the top.
+weights = st.session_state.applied_weights
+test = backtest(inputs(), st.session_state.cost, window=st.session_state.window,
+                weights=[w / 100 for w in weights],
+                drawdown_trigger=st.session_state.trigger / 100,
+                common_sample=st.session_state.common_sample)
+dates = test.returns.index
+st.html(portfolio_header(weights, animate_logo=not st.session_state.get("logo_shown", False)))
+st.session_state.logo_shown = True
+st.html(f"""<section id="backtest" class="section-head">
+<div><div class="section-tag">Historical performance</div><h2>The backtest</h2></div>
+<div class="dates">{dates[0]:%B %Y} – {dates[-1]:%B %Y}<br>{len(dates)} monthly returns</div></section>""")
 with st.container(key="controls"):
     left, right = st.columns(2, gap="large")
     with left:
@@ -207,15 +221,6 @@ with st.container(key="controls"):
     common_sample = st.checkbox("Use the same dates for every moving average", key="common_sample",
                                 help="Starts in February 2007, after the longest (12-month) warm-up. This matches notebook Table A4.")
     st.button("Reset to prospectus", on_click=reset_assumptions, key="reset_assumptions")
-weights = st.session_state.applied_weights
-test = backtest(inputs(), cost, window=window, weights=[w / 100 for w in weights],
-                drawdown_trigger=trigger / 100, common_sample=common_sample)
-hero.html(portfolio_header(weights, animate_logo=not st.session_state.get("logo_shown", False)))
-st.session_state.logo_shown = True
-dates = test.returns.index
-heading.html(f"""<section id="backtest" class="section-head">
-<div><div class="section-tag">Historical performance</div><h2>The backtest</h2></div>
-<div class="dates">{dates[0]:%B %Y} – {dates[-1]:%B %Y}<br>{len(dates)} monthly returns</div></section>""")
 if trigger:
     st.caption(f"The {trigger}% drawdown rule allocated the whole strategy to T-bills for "
                f"{int(test.guard_months.sum())} of {len(dates)} return months.")
@@ -226,7 +231,7 @@ strategy = test.summary.loc["Our strategy"]
 metrics = [
     ("Growth of $1", f"${strategy['Growth of $1']:.2f}"),
     ("Annualised log return", f"{strategy['Annualised log return']:.2%}"),
-    ("Maximum drawdown", f"{strategy['Maximum drawdown']:.2%}"),
+    ("Maximum drawdown", f"−{strategy['Maximum drawdown']:.2%}"),
 ]
 st.html('<div class="readings" aria-label="Our strategy results">' + "".join(
     f'<div class="reading"><div class="label">{name}</div><div class="value">{value}</div></div>'

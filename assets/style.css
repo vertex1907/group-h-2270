@@ -157,3 +157,15 @@ strong{color:var(--paper)}
 .st-key-controls [data-baseweb="slider"] div:has(>[role="slider"])+div{
  background:linear-gradient(to right,var(--mint) var(--active-stop),#424640 var(--active-stop))!important;
 }
+
+/* Native Streamlit text inside the dark panels */
+.st-key-controls [data-testid="stWidgetLabel"] p,
+.st-key-controls [data-testid="stCheckbox"] label p,
+.st-key-controls [data-testid="stExpander"] summary p,
+.st-key-performance [data-testid="stRadio"] label p{color:var(--paper)!important}
+.st-key-controls [data-testid="stTooltipIcon"] svg{color:var(--muted)!important}
+.st-key-controls [data-testid="stBaseButton-secondary"],
+.st-key-controls [data-testid="stBaseButton-secondaryFormSubmit"]{
+ background:transparent!important;color:var(--paper)!important;border:1px solid #5a5f55!important}
+.st-key-controls [data-testid="stBaseButton-secondary"]:hover,
+.st-key-controls [data-testid="stBaseButton-secondaryFormSubmit"]:hover{border-color:var(--mint)!important;color:var(--mint)!important}
